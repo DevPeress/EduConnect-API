@@ -63,21 +63,29 @@ O modelo de domínio cobre as principais áreas de uma escola:
 
 ```text
 EduConnect-API/
-├── EduConnect/                             # Projeto principal da solução
-│   └── Program.cs
+├── WebApplication1/                        # Apresentação — projeto Web API (startup)
+│   ├── Controllers/                        # Aluno, Atividades, Conta, DashBoardAdmin, Disciplinas,
+│   │                                       # Financeiro, Funcionario, Notas, Professor, Registro, Turma
+│   ├── MiddleWares/                        # JWT, CORS, Authorization, DI, ErrorHandling, Auditoria etc.
+│   ├── ViewModels/                         # Modelos de resposta da API
+│   ├── Program.cs                          # Inicialização da API
+│   └── appsettings.json                    # Configurações (DB, JWT etc.)
 ├── EduConnect.Domain/                      # Domínio
 │   ├── Entities/                           # Aluno, Turma, Notas, Presenca, Financeiro etc.
 │   ├── Enums/
 │   └── Interfaces/
-├── EduConnect.Application/                 # Camada de aplicação (AutoMapper, JWT Bearer, FluentResults)
+├── EduConnect.Application/                 # Camada de aplicação
+│   ├── DTO/                                # DTOs de cadastro, atualização e consulta
+│   ├── Services/                           # AlunoService, NotasService, JWTService, AuditService etc.
+│   └── Common/Auditing/                    # Contexto de auditoria
 ├── EduConnect.Infra.Data/                  # Infraestrutura de dados
 │   ├── Context/                            # EduContext (EF Core) + stored procedures
 │   ├── Migrations/                         # Migrations do EF Core
 │   ├── ModelCreating/                      # Configuração do modelo
-│   ├── Repositories/                       # Ex.: DashBoardAdminRepository
+│   ├── Repositories/                       # Aluno, Turma, Notas, Professor, Financeiro, Dashboard etc.
 │   ├── Helpers/
 │   └── StoredProcedures/                   # Scripts SQL do dashboard administrativo
-├── EduConnect.Infra.IoC/                   # Registro de injeção de dependência
+├── EduConnect.Infra.IoC/                   # Injection.cs (DI) e Mapper.cs (AutoMapper)
 ├── EduConnect.Infra.CrossCutting.Entities/ # Entidades transversais
 ├── EduConnect.Infra.CrossCutting.Utils/    # Utilitários e validações compartilhadas
 ├── EduConnect.Tests/                       # Testes automatizados (xUnit)
@@ -110,11 +118,14 @@ cd EduConnect-API
 # 2. Restaure as dependências e compile a solução
 dotnet restore
 dotnet build --configuration Release
+
+# 3. Execute a API a partir do projeto de apresentação (WebApplication1)
+dotnet run --project WebApplication1
 ```
 
 ### Configuração do banco de dados
 
-Configure a *connection string* do SQL Server e as chaves do JWT no `appsettings.json` (ou via *user secrets*/variáveis de ambiente — nunca versione credenciais reais):
+Configure a *connection string* do SQL Server e as chaves do JWT no `WebApplication1/appsettings.json` (ou via *user secrets*/variáveis de ambiente — nunca versione credenciais reais):
 
 ```json
 {
