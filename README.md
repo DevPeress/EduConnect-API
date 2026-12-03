@@ -1,68 +1,163 @@
-# 🏫 Edu Connect — API Back-End
+# 🏫 EduConnect — API Back-End
 
-![C#](https://img.shields.io/badge/C%23-239120?logo=c-sharp&logoColor=fff)
-![.NET](https://img.shields.io/badge/.NET-512BD4?logo=dotnet&logoColor=fff)
+![.NET](https://img.shields.io/badge/-.NET_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![C#](https://img.shields.io/badge/-C%23-239120?style=for-the-badge&logo=c-sharp&logoColor=white)
+![Entity Framework Core](https://img.shields.io/badge/-Entity_Framework_Core-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![SQL Server](https://img.shields.io/badge/-SQL_Server-CC2927?style=for-the-badge&logo=microsoft-sql-server&logoColor=white)
+[![Build .NET 10](https://github.com/DevPeress/EduConnect-API/actions/workflows/dotnet.yml/badge.svg)](https://github.com/DevPeress/EduConnect-API/actions/workflows/dotnet.yml)
 
 ## 📘 Descrição
 
-A **Edu Connect API** é o back-end responsável por toda a camada de dados e lógica do sistema escolar **Edu Connect**.\ Ela fornece endpoints seguros para autenticação, gerenciamento de usuários, turmas, presença, calendário escolar e muito mais.
+A **EduConnect API** é o back-end do sistema de gestão escolar **EduConnect**, responsável pela camada de dados e pelas regras de negócio consumidas pelo front-end [EduConnect-Web](https://github.com/DevPeress/EduConnect-Web).
 
-Desenvolvida em **C# com .NET**, a API foi projetada para ser **escalável, organizada, segura e de fácil manutenção**.
+Desenvolvida em **C# com .NET 10**, a solução é organizada em **arquitetura em camadas, no padrão MVC**, separando apresentação (Controllers/Web API), aplicação, domínio, infraestrutura de dados e injeção de dependência — o que facilita manutenção, evolução e testes.
+
+### Arquitetura em camadas (MVC)
+
+```text
+Apresentação (MVC / Controllers)  →  recebe as requisições e devolve as respostas
+        ↓
+Application                       →  regras de aplicação, DTOs/mapeamentos (AutoMapper) e autenticação JWT
+        ↓
+Domain                            →  entidades, enums e interfaces — o núcleo do negócio, sem dependência externa
+        ↑
+Infra.Data                        →  EF Core, Context, Migrations e Repositories (implementa as interfaces do Domain)
+Infra.IoC                         →  registro e composição das dependências entre as camadas
+CrossCutting                      →  entidades e utilitários compartilhados por todas as camadas
+```
+
+---
+
+## ✨ Domínio e Funcionalidades
+
+O modelo de domínio cobre as principais áreas de uma escola:
+
+- **Pessoas e contas** — alunos, professores e funcionários (`Aluno`, `Professor`, `Funcionario`, `Pessoa`, `Conta`)
+- **Turmas e disciplinas** — turmas, disciplinas e seus vínculos (`Turma`, `Disciplinas`, `TurmaDisciplina`, `ProfessorDisciplina`)
+- **Notas e boletim** — notas por disciplina, boletim e atividades (`Notas`, `DisciplinaNota`, `Boletim`, `Atividades`)
+- **Frequência** — controle de presença (`Presenca`)
+- **Financeiro** — registros financeiros da escola (`Financeiro`)
+- **Dashboard administrativo** — consultas agregadas via *stored procedures* e repositório dedicado (`DashBoardAdminRepository`)
+- **Busca e filtros** — filtros dedicados por pessoa, turma, disciplina, financeiro e registro (`FiltroPessoa`, `FiltroTurma`, `FiltroDisciplinas`, `FiltroFinanceiro`, `FiltroRegistro`)
+- **Autenticação** — suporte a autenticação **JWT Bearer** na camada de aplicação
+
+---
 
 ## 🧰 Tecnologias Utilizadas
 
-### 🖥️ Linguagem e Framework
+| Área | Tecnologia |
+| --- | --- |
+| Linguagem / Framework | C# · **.NET 10** |
+| Banco de dados | **SQL Server** |
+| ORM | **Entity Framework Core 10** (com Migrations) |
+| Autenticação | **Microsoft.AspNetCore.Authentication.JwtBearer 10** |
+| Mapeamento | **AutoMapper 16** |
+| Tratamento de resultados | **FluentResults 4** |
+| Relatórios / PDF | **QuestPDF** |
+| Testes | **xUnit**, **FluentAssertions** e **Bogus** |
+| CI | **GitHub Actions** — restore + build em Release a cada push/PR na `main` |
 
-- [C#](https://dotnet.microsoft.com/pt-br/languages/csharp)
-- [.NET](https://dotnet.microsoft.com/pt-br/)
-
-### 🛢️ Banco de Dados 
-
-- [SQL Server](https://www.microsoft.com/pt-br/sql-server/)
-
-### 🔐 Autenticação
-
-- [JWT](https://www.jwt.io/)
-
-### 🧹 Qualidade e Organização
-
-- [Entity Framework Core](https://learn.microsoft.com/pt-br/ef/core/)
-- [Mapeamento via Models]()
-- [Controllers Rest]()
-
-## ✨ Funcionalidades
-
-- **Autenticação JWT** (login e controle de acesso)
-- **CRUD de usuários** (alunos, professores, administradores)
-- **CRUD de turmas**
-- **Gerenciamento de presença**
-- **Integração com calendário escolar**
-- **Estrutura modular e extensível**
-
-## ⚙️ Instalação e Execução
-
-``` bash
-# Clone o repositório
-git clone https://github.com/DevPeress/EduConnect-API
-cd EduConnect-API
-
-# Restaure as dependências
-dotnet restore
-
-# Execute a aplicação
-dotnet run
-```
+---
 
 ## 🗂 Estrutura do Projeto
 
+```text
+EduConnect-API/
+├── EduConnect/                             # Projeto principal da solução
+│   └── Program.cs
+├── EduConnect.Domain/                      # Domínio
+│   ├── Entities/                           # Aluno, Turma, Notas, Presenca, Financeiro etc.
+│   ├── Enums/
+│   └── Interfaces/
+├── EduConnect.Application/                 # Camada de aplicação (AutoMapper, JWT Bearer, FluentResults)
+├── EduConnect.Infra.Data/                  # Infraestrutura de dados
+│   ├── Context/                            # EduContext (EF Core) + stored procedures
+│   ├── Migrations/                         # Migrations do EF Core
+│   ├── ModelCreating/                      # Configuração do modelo
+│   ├── Repositories/                       # Ex.: DashBoardAdminRepository
+│   ├── Helpers/
+│   └── StoredProcedures/                   # Scripts SQL do dashboard administrativo
+├── EduConnect.Infra.IoC/                   # Registro de injeção de dependência
+├── EduConnect.Infra.CrossCutting.Entities/ # Entidades transversais
+├── EduConnect.Infra.CrossCutting.Utils/    # Utilitários e validações compartilhadas
+├── EduConnect.Tests/                       # Testes automatizados (xUnit)
+│   └── CrossCutting.Utils/                 # Ex.: ValidationHelpersTest
+├── .github/workflows/dotnet.yml            # CI: build .NET 10
+└── EduConnect.slnx                         # Solution
 ```
-📁 EduConnect-API
-  ┣ 📂 Controllers        # Endpoints da API
-  ┣ 📂 Entities           # Modelos de dados (entidades)
-  ┣ 📂 Services           # Regras de negócio e lógica
-  ┣ 📂 Interfaces         # Interfaces para serviços e contratos
-  ┣ 📂 Data               # Configurações de banco, migrations e contexto
-  ┣ 📂 DTOs               # Objetos de transferência de dados
-  ┣ 📄 Program.cs         # Inicialização da API
-  ┣ 📄 appsettings.json   # Configurações (DB, JWT, etc.)
+
+---
+
+## ⚙️ Pré-requisitos
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- SQL Server (local ou em container)
+- Ferramenta de linha de comando do EF Core (opcional, para migrations):
+
+```bash
+dotnet tool install --global dotnet-ef
 ```
+
+---
+
+## 🚀 Como Executar
+
+```bash
+# 1. Clone o repositório
+git clone https://github.com/DevPeress/EduConnect-API
+cd EduConnect-API
+
+# 2. Restaure as dependências e compile a solução
+dotnet restore
+dotnet build --configuration Release
+```
+
+### Configuração do banco de dados
+
+Configure a *connection string* do SQL Server e as chaves do JWT no `appsettings.json` (ou via *user secrets*/variáveis de ambiente — nunca versione credenciais reais):
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=EduConnect;Trusted_Connection=True;TrustServerCertificate=True"
+  },
+  "Jwt": {
+    "Key": "<chave-secreta-local>",
+    "Issuer": "EduConnect",
+    "Audience": "EduConnect"
+  }
+}
+```
+
+### Aplicando as migrations
+
+As migrations ficam em `EduConnect.Infra.Data/Migrations`:
+
+```bash
+dotnet ef database update --project EduConnect.Infra.Data
+```
+
+---
+
+## ✅ Testes
+
+```bash
+dotnet test EduConnect.Tests
+```
+
+Os testes utilizam **xUnit**, **FluentAssertions** para asserções e **Bogus** para geração de dados de teste.
+
+---
+
+## 🔗 Projeto Relacionado
+
+- **Front-end:** [EduConnect-Web](https://github.com/DevPeress/EduConnect-Web) — React + TypeScript que consome esta API, com dashboards para administradores, professores, alunos e responsáveis.
+
+---
+
+## 👨‍💻 Autor
+
+**Fabrício Peres** — Engenheiro de Software Trainee (Full-Stack) na TIVIT
+
+[![GitHub](https://img.shields.io/badge/-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/DevPeress)
+[![LinkedIn](https://img.shields.io/badge/-LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/devperes)
