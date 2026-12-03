@@ -63,7 +63,7 @@ O modelo de domínio cobre as principais áreas de uma escola:
 
 ```text
 EduConnect-API/
-├── WebApplication1/                        # Apresentação — projeto Web API (startup)
+├── EduConnect.API/                        # Apresentação — projeto Web API (startup)
 │   ├── Controllers/                        # Aluno, Atividades, Conta, DashBoardAdmin, Disciplinas,
 │   │                                       # Financeiro, Funcionario, Notas, Professor, Registro, Turma
 │   ├── MiddleWares/                        # JWT, CORS, Authorization, DI, ErrorHandling, Auditoria etc.
@@ -119,13 +119,13 @@ cd EduConnect-API
 dotnet restore
 dotnet build --configuration Release
 
-# 3. Execute a API a partir do projeto de apresentação (WebApplication1)
-dotnet run --project WebApplication1
+# 3. Execute a API a partir do projeto de apresentação (EduConnect.API)
+dotnet run --project EduConnect.API
 ```
 
 ### Configuração do banco de dados
 
-Configure a *connection string* do SQL Server e as chaves do JWT no `WebApplication1/appsettings.json` (ou via *user secrets*/variáveis de ambiente — nunca versione credenciais reais):
+Configure a *connection string* do SQL Server e as chaves do JWT no `EduConnect.API/appsettings.json` (ou via *user secrets*/variáveis de ambiente — nunca versione credenciais reais):
 
 ```json
 {
